@@ -303,6 +303,55 @@ def test_lineb_is_projected_without_duplicate_adapter_gets():
     )
 
 
+def test_amsel_keys_and_defaults_have_one_definition():
+    """[amsel] is authored in the capnp catalogue and nowhere else."""
+    from eon import params_ssot
+
+    assert "amsel" in params_ssot.COVERED_YAML_SECTIONS
+    capnp = (REPO / "schema" / "eon_params.capnp").read_text(encoding="utf-8")
+    assert "amsel @10 :AmselOptions" in capnp
+    defaults = params_ssot.defaults_for("amsel")
+    assert defaults == {
+        "discover_decide": False,
+        "e_min_init": 0.5,
+        "e_min_step": 0.05,
+        "e_min_floor": 0.05,
+        "cv_threshold": 10.0,
+        "on_error": "fallback_single",
+        "state_confidence": "heuristic",
+        "reverse_barrier_tolerance": 0.02,
+        "discover_wait_for_confidence": False,
+        "displacement": "eon",
+        "active_atoms": "decaf_clustering",
+        "direction_seed": 0,
+    }
+
+    # config.yaml, which eon/config.py loads its defaults from, has exactly
+    # the catalogue keys, in ordinal order.
+    snakes = [f["snake"] for f in params_ssot.scalar_fields("amsel")]
+    assert list(_load_yaml_options("amsel")) == snakes
+
+    # AmselConfig writes its defaults as literals, which
+    # tests/test_config_metadata.py reads without importing the module.
+    # They are the catalogue values, and so are those of the vendored copy.
+    assert _pydantic_model_fields(SCHEMA_MODELS, "AmselConfig") == set(snakes)
+    from eon_schema.config import AmselConfig
+    from eon_schema.ssot import load_catalog
+
+    assert AmselConfig().model_dump() == defaults
+    vendored = load_catalog()["sections"]["amsel"]["fields"]
+    assert {f["snake"]: f["default"] for f in vendored} == defaults
+
+    # eon/superbasin.py falls back to the catalogue, not to its own numbers.
+    source = (REPO / "eon" / "superbasin.py").read_text(encoding="utf-8")
+    assert 'params_ssot.defaults_for("amsel")' in source
+    for literal in ('"fallback_single"', "0.05)", "0.5)", "10.0)"):
+        assert literal not in source, literal
+    akmc = (REPO / "eon" / "akmc.py").read_text(encoding="utf-8")
+    assert 'params_ssot.defaults_for("amsel")' in akmc
+    assert not re.search(r'getattr\(\s*config,\s*"amsel_\w+",\s*(False|True)\b', akmc)
+
+
 def test_parity_main_fields_in_schema_py():
     from eon import params_ssot
 

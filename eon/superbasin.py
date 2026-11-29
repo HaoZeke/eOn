@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 from eon import fileio as io
+from eon import params_ssot
 from eon.mcamc import mcamc
 import logging
 logger = logging.getLogger('superbasin')
@@ -53,26 +54,24 @@ class Superbasin:
                 apply_gate_to_superbasin,
                 discover_decide_for_superbasin,
             )
+            # schema/eon_params.capnp holds the [amsel] defaults; a config
+            # object without these attributes gets them from its catalogue.
+            _amsel = params_ssot.defaults_for("amsel")
+
+            def _amsel_key(key):
+                return getattr(
+                    self.config, "amsel_" + key,
+                    getattr(self.config, "sb_amsel_" + key, _amsel[key]))
+
             decision = discover_decide_for_superbasin(
                 self,
                 entry_state,
-                e_min_init=float(
-                    getattr(self.config, "amsel_e_min_init",
-                            getattr(self.config, "sb_amsel_e_min_init", 0.5))
-                ),
-                e_min_step=float(
-                    getattr(self.config, "amsel_e_min_step",
-                            getattr(self.config, "sb_amsel_e_min_step", 0.05))
-                ),
-                e_min_floor=float(
-                    getattr(self.config, "amsel_e_min_floor",
-                            getattr(self.config, "sb_amsel_e_min_floor", 0.05))
-                ),
-                cv_threshold=float(
-                    getattr(self.config, "amsel_cv_threshold",
-                            getattr(self.config, "sb_amsel_cv_threshold", 10.0))
-                ),
-                on_error=str(getattr(self.config, "amsel_on_error", "fallback_single")),
+                e_min_init=float(_amsel_key("e_min_init")),
+                e_min_step=float(_amsel_key("e_min_step")),
+                e_min_floor=float(_amsel_key("e_min_floor")),
+                cv_threshold=float(_amsel_key("cv_threshold")),
+                on_error=str(
+                    getattr(self.config, "amsel_on_error", _amsel["on_error"])),
             )
             status = apply_gate_to_superbasin(self, entry_state, decision)
             logger.info(
