@@ -22,7 +22,8 @@
         "input_format",
         "cell",
         "pbc",
-        "default_vacuum"
+        "default_vacuum",
+        "single_threaded_client"
       ]
     },
     "Potential": {
@@ -121,6 +122,10 @@
         "void_bias_fraction",
         "random_mode",
         "zero_mode_abort_curvature",
+        "irc_after",
+        "irc_step_size",
+        "irc_converged_force",
+        "irc_max_steps",
         "confine_positive",
         "bowl_breakout",
         "bowl_active_atoms",
@@ -136,7 +141,10 @@
         "confine_positive_min_force",
         "confine_positive_scale_ratio",
         "confine_positive_boost",
-        "confine_positive_min_active"
+        "confine_positive_min_active",
+        "prfo_refine",
+        "prfo_refine_force",
+        "prfo_refine_max_iterations"
       ]
     },
     "Dimer": {
@@ -166,6 +174,7 @@
         "solid_state",
         "solid_state_weight",
         "temperature",
+        "tunnel_wall_points",
         "solid_state_pressure",
         "climbing_image_method",
         "old_tangent",
@@ -182,6 +191,9 @@
         "om_k_min",
         "om_k_max",
         "geometric_spring",
+        "band_precon",
+        "band_precon_mu",
+        "band_stepper",
         "energy_weighted",
         "ew_trigger",
         "ew_ksp_min",
@@ -359,7 +371,7 @@
         "adjust_period",
         "target_ratio",
         "displacement_distribution",
-        "max_displacement_algorithm",
+        "displacement_algorithm",
         "quenching_steps",
         "swap_probability",
         "single_atom_displace",
@@ -465,7 +477,15 @@
         "e_min_step",
         "e_min_floor",
         "cv_threshold",
-        "on_error"
+        "on_error",
+        "state_confidence",
+        "reverse_barrier_tolerance",
+        "relevant_rate_share",
+        "category_alpha",
+        "discover_wait_for_confidence",
+        "displacement",
+        "active_atoms",
+        "direction_seed"
       ]
     },
     "Coarse Graining": {
@@ -516,6 +536,7 @@
         "max_iterations",
         "force_tolerance",
         "hessian_stride",
+        "symmetrize",
         "saddle_filename",
         "temperature",
         "temperatures",
@@ -552,6 +573,37 @@
         "pi_recrossing_children",
         "pi_recrossing_time",
         "pi_recrossing_spacing"
+      ]
+    },
+    "Lineb": {
+      "model": "LinebConfig",
+      "file": "lineb.json",
+      "id": "https://eondocs.org/schema/lineb.json",
+      "keys": [
+        "initial_path",
+        "energy",
+        "opt_tol",
+        "perp_tol",
+        "spring",
+        "linear_seed",
+        "endpoint_convergence",
+        "result_cache",
+        "projected_verlet",
+        "interpolated_hessian",
+        "image_hessian_step",
+        "interpolated_force_clock",
+        "endpoint_kappa",
+        "endpoint_scale",
+        "time_step",
+        "max_move",
+        "turning_width",
+        "hbar",
+        "boltzmann",
+        "quadrature_pairs",
+        "max_steps",
+        "beads",
+        "molecular",
+        "adjacent_alignment"
       ]
     },
     "Serve": {

@@ -47,8 +47,8 @@
       "type": "number"
     },
     "displace_radius": {
-      "default": 5.0,
-      "description": "Atoms within this distance of the epicenter will be displaced.",
+      "default": 4.0,
+      "description": "Atoms within this distance of the epicenter will be displaced. The default is 4 angstroms, the same distance the client uses when the key is omitted.",
       "type": "number"
     },
     "displace_magnitude": {
@@ -222,6 +222,26 @@
       "description": "The saddle search will abort when the magnitude of the minmode curvature is less than this value.",
       "type": "number"
     },
+    "irc_after": {
+      "default": false,
+      "description": "Follow the intrinsic reaction coordinate (IRC) from a converged saddle.\n\nThe saddle search job follows both branches of the IRC from the\nconverged saddle along its lowest mode. The rgsaddle IRC session takes\nGonzalez-Schlegel steps in mass-weighted coordinates of the free atoms.\nThe ``[Optimizer]`` relaxes both ends. The job writes ``irc.con``,\n``irc.dat``, ``irc_min1.con`` and ``irc_min2.con``. ``irc_min1`` is on\nthe side against the mode and ``irc_min2`` along it, as in process search.\n``results.dat`` gains the IRC force calls and the two end energies. It\nalso records whether either end is the reactant. Needs\n``-Dwith_rgsaddle=true`` against rgsaddle C application binary\ninterface (ABI) minor 14 or newer; other builds refuse the key.\nOff, the job writes exactly what it wrote before.",
+      "type": "boolean"
+    },
+    "irc_step_size": {
+      "default": 0.1,
+      "description": "Mass-weighted arc length of one IRC step, in amu^(1/2) Angstroms.\n\namu is the atomic mass unit.\nThe first step leaves the saddle along the mode by this length. Heavy\natoms move less per step: 0.1 moves a lone Pt atom about 0.007 Angstroms.",
+      "type": "number"
+    },
+    "irc_converged_force": {
+      "default": 0.05,
+      "description": "Largest per-atom force (eV/Angstrom) at which an IRC branch may stop at a minimum.\n\n0.05 is the path stop of Sella's IRC. It is separate from the\n``[Optimizer]`` tolerance that relaxes the ends. A branch ends at a\nminimum when rgsaddle reports one, which it does only after the first\nstep and at a largest atomic force at or below this threshold. Near a\nwell converged saddle the forces are already small. The rgsaddle that\ncontinuous integration pins can stop a branch beside the saddle, as\nthe IRC how-to shows on the Morse Pt saddle.",
+      "type": "number"
+    },
+    "irc_max_steps": {
+      "default": 1000,
+      "description": "Most IRC steps per branch; the optimizer relaxes the last point either way.",
+      "type": "integer"
+    },
     "confine_positive": {
       "default": false,
       "description": "Activates a confinement scheme when the search is within a positive region of the PES.",
@@ -300,6 +320,21 @@
     "confine_positive_min_active": {
       "default": 30,
       "description": "The minimum number of active atoms for confining the positive region of the PES, undocumented.",
+      "type": "integer"
+    },
+    "prfo_refine": {
+      "default": false,
+      "description": "Refine a converged saddle with partitioned rational function optimization (P-RFO).\n\nOff by default.\nIt continues the dimer and climbing image searches of eOn\n(:cite:t:`ss-goswamiEOnV3602026`,\n:cite:t:`ss-goswamiEfficientImplementationGaussian2025`,\n:cite:t:`ss-goswamiEnhancedClimbingImage2026`).\nAfter a min-mode search ends with status good and a negative\ncurvature, the saddle geometry, the lowest mode and its curvature go\nto the rgsaddle Sella order-1 session.\nThat session runs partitioned rational function optimization (P-RFO)\nin a trust region (:cite:t:`ss-banerjeeSearchStationaryPoints1985`,\n:cite:t:`ss-bakerAlgorithmLocationTransition1986`,\n:cite:t:`ss-hermesSellaOpenSourceAutomationFriendly2022`) until the\nmax-atom force is below :any:`prfo_refine_force`.\nThe min mode is then estimated once more at the refined point.\nA nudged elastic band (NEB) job with a climbing image reads the same\nkeys.\nIt refines a copy of the climbing image along its tangent and writes\n``sp_refined.con``.\nNeeds eOn built with ``-Dwith_rgsaddle=true``.\nA client that cannot refine refuses the job before its first force\ncall.",
+      "type": "boolean"
+    },
+    "prfo_refine_force": {
+      "default": 0.0001,
+      "description": "Max-atom force, in eV/Å, at which the partitioned rational function optimization (P-RFO) refinement stops.",
+      "type": "number"
+    },
+    "prfo_refine_max_iterations": {
+      "default": 500,
+      "description": "Most partitioned rational function optimization (P-RFO) steps in one refinement.",
       "type": "integer"
     }
   }

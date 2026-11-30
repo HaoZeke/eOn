@@ -127,10 +127,17 @@ configure error. ``-Dwith_xtsci=true`` is the deprecated spelling of
 ``enabled``. The client needs rgmin 0.4.0 or newer, installed with
 
 ```{code-block} bash
-cargo cinstall --release --features capi --prefix=$PREFIX
-# cinstall regenerates rgmin.h; the C++ client needs the curated header
-cp include/rgmin.h $PREFIX/include/
-cp -r include/dlpack $PREFIX/include/
+cargo cinstall --release --features capi --prefix="$PREFIX"
+```
+
+rgmin 0.5.0 and 0.6.0, as well as the LI-NEB build's pinned 0.7.0
+candidate, install the C header and its DLPack dependency. With an
+older checkout that generates its header, copy the C++-compatible headers
+from that checkout into the same prefix:
+
+```{code-block} bash
+cp include/rgmin.h "$PREFIX/include/"
+cp -r include/dlpack "$PREFIX/include/"
 ```
 
 ``eonclient --features`` lists ``rgmin minimizers`` when it is linked.
@@ -165,7 +172,26 @@ an ``eindir_objective_t`` around the ``ObjectiveFunction``. The adapter
 checks the eindir ABI stamp, the gradient feature bit, and the semantic
 descriptor (eV, angstrom, analytic forces) before dispatch.
 ``Optimizer::run`` then calls ``rgmin_minimize_eindir`` unless the step
-needs a host Hessian. ``step()`` stays one ``rgmin_solver_t`` iteration.
+needs a host Hessian, the method is ``fire2``, ``precon`` is
+``rgmin_exp``, or the session explicitly selects the L-BFGS line search.
+For ordinary Euclidean energy minimization eOn uses strong Wolfe L-BFGS
+with either the scalar or exponential inverse-Hessian seed. ``step()`` stays one
+``rgmin_solver_t`` iteration. Both paths give ``fire``, ``fire2`` and
+``quickmin`` the ``time_step`` as their time step, and give the other
+methods ``max_move`` as their first step.
+
+``method = fire2`` is version 2.0 of the
+fast inertial relaxation engine (FIRE) as algorithm 2 of Guenole et al.
+(2020) gives it, with
+semi-implicit Euler and the parameters of Table 1 in that paper
+(``alpha_start = 0.25``, ``N_delay = 20``, ``dt_max = 10 dt0``,
+``dt_min = 0.02 dt0``), where ``dt0`` is ``time_step``. On an uphill
+step it moves half a step back and zeroes the velocity. Inside the first
+``N_delay`` steps an uphill step leaves ``dt`` and ``alpha`` alone. The
+adapter selects it with ``rgmin_solver_set_fire_variant``, which needs
+rgmin ABI minor 27. ``rgmin_minimize_eindir`` takes no variant, so
+``fire2`` always runs on the session. ``method = fire`` keeps the FIRE
+1.0 schedule of Bitzek et al. (2006).
 
 ``[Xtsci] qn_step``, ``precon``, and ``accept`` are the first-class
 knobs for an L-BFGS session. They map onto
@@ -182,6 +208,27 @@ The native ``[LBFGS]`` optimizer is unchanged. ``lbfgs_step``,
 ``lbfgs_precon``, and ``lbfgs_accept`` still drive it, and the
 rgmin adapter falls back to them when the ``[Xtsci]`` fields are
 left at their defaults.
+
+``precon = rgmin_exp`` is the Exp preconditioner of
+{cite:t}`opt-packwoodUniversalPreconditionerSimulating2016` built inside
+rgmin instead of eOn. The adapter sends the minimum-image atom pairs
+within ``2 r_nn`` (or ``[LBFGS] lbfgs_precon_rcut``) with
+``lbfgs_precon_A``. rgmin assembles the sparse matrix with
+``c_stab = 0.1``, estimates ``mu`` from one extra force call, and solves
+it by conjugate gradients. The pairs are rebuilt once an atom has moved
+``r_nn / 2``. The eOn ``exp`` kind is a dense \(3N \times 3N\) matrix
+factorized each step, so its cost grows as \(N^3\). ``rgmin_exp`` only
+applies to the L-BFGS two-loop step, and ``qn_step = newton``, RFO or
+dogleg with it is an error.
+
+```{code-block} ini
+[Optimizer]
+opt_method = lbfgs
+opt_backend = rgmin
+
+[Xtsci]
+precon = rgmin_exp
+```
 
 ```{code-block} ini
 [Optimizer]
@@ -242,12 +289,17 @@ The session takes its settings from the dimer and Hessian keys:
 | rgsaddle setting | eOn key | Conversion |
 |---|---|---|
 | ``dr`` | ``[Main] finite_difference`` | Angstrom; 0.001 when not positive |
-| ``rotation_tol`` | ``[Dimer] torque_min`` | none |
+| ``rotation_tol`` | ``[Dimer] torque_min`` | 0 when ``[Dimer] improved`` is true, except for Lanczos |
 | ``rotation_angle_tol`` | ``[Dimer] converged_angle`` | degrees to radians (ABI minor 5) |
 | ``max_rotations`` | ``[Dimer] rotations_max`` | at least 1 |
 | ``difference`` | ``[Hessian] fd_scheme`` | ``one_sided`` is forward; ``central`` and ``fourth`` are central (ABI minor 5) |
 | ``method`` | ``[Xtsci] method`` | ``lbfgs`` gives L-BFGS; any other gives FIRE, the fast inertial relaxation engine |
 | ``krylov_dim`` | none | 12 |
+
+The conversion gives ``rotation_tol = 0`` under the improved dimer, because that dimer has no torque stop.
+Its rotation ends on ``converged_angle`` or ``rotations_max``.
+rgsaddle 0.3.0 and newer also read a ``rotation_tol`` of 1e-4 or more as the classic torque window.
+Once the rotational force is below 1, that window stops a rotation after its first step.
 
 rgsaddle has no fourth-order stencil, so ``fd_scheme = fourth`` gives
 central differences here. ``[Dimer] rotation_angle`` is a trial angle

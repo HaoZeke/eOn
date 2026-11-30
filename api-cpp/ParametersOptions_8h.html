@@ -241,6 +241,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('ParametersOpti
 <code>#include &quot;<a class="el" href="StructureComparisonOptions_8h_source.html">StructureComparisonOptions.h</a>&quot;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;limits&gt;</code><br />
+<code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 </div>
@@ -248,6 +249,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('ParametersOpti
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:eonc_3A_3Ashared_5Fflag" id="r_eonc_3A_3Ashared_5Fflag"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1shared__flag.html">eonc::shared_flag</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bool storage shared with <a class="el" href="classeonc_1_1Matter.html">Matter</a>.  <a href="structeonc_1_1shared__flag.html#details">More...</a><br /></td></tr>
 <tr class="memitem:eonc_3A_3Aconstants_5Ft" id="r_eonc_3A_3Aconstants_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1constants__t.html">eonc::constants_t</a></td></tr>
 <tr class="memitem:eonc_3A_3Amain_5Foptions_5Ft" id="r_eonc_3A_3Amain_5Foptions_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1main__options__t.html">eonc::main_options_t</a></td></tr>
 <tr class="memitem:eonc_3A_3Apotential_5Foptions_5Ft" id="r_eonc_3A_3Apotential_5Foptions_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1potential__options__t.html">eonc::potential_options_t</a></td></tr>
@@ -262,8 +265,11 @@ Classes</h2></td></tr>
 <tr class="memitem:eonc_3A_3Argpot_5Foptions_5Ft" id="r_eonc_3A_3Argpot_5Foptions_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1rgpot__options__t.html">eonc::rgpot_options_t</a></td></tr>
 <tr class="memitem:eonc_3A_3Aprocess_5Fsearch_5Foptions_5Ft" id="r_eonc_3A_3Aprocess_5Fsearch_5Foptions_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1process__search__options__t.html">eonc::process_search_options_t</a></td></tr>
 <tr class="memitem:eonc_3A_3Asaddle_5Fsearch_5Foptions_5Ft" id="r_eonc_3A_3Asaddle_5Fsearch_5Foptions_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1saddle__search__options__t.html">eonc::saddle_search_options_t</a></td></tr>
+<tr class="memitem:eonc_3A_3Asaddle_5Fsearch_5Foptions_5Ft_3A_3Airc_5Ft" id="r_eonc_3A_3Asaddle_5Fsearch_5Foptions_5Ft_3A_3Airc_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1saddle__search__options__t_1_1irc__t.html">eonc::saddle_search_options_t::irc_t</a></td></tr>
 <tr class="memitem:eonc_3A_3Asaddle_5Fsearch_5Foptions_5Ft_3A_3Adynamics_5Ft" id="r_eonc_3A_3Asaddle_5Fsearch_5Foptions_5Ft_3A_3Adynamics_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1saddle__search__options__t_1_1dynamics__t.html">eonc::saddle_search_options_t::dynamics_t</a></td></tr>
 <tr class="memitem:eonc_3A_3Asaddle_5Fsearch_5Foptions_5Ft_3A_3Aconfine_5Fpositive_5Ft" id="r_eonc_3A_3Asaddle_5Fsearch_5Foptions_5Ft_3A_3Aconfine_5Fpositive_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1saddle__search__options__t_1_1confine__positive__t.html">eonc::saddle_search_options_t::confine_positive_t</a></td></tr>
+<tr class="memitem:eonc_3A_3Asaddle_5Fsearch_5Foptions_5Ft_3A_3Aprfo_5Frefine_5Ft" id="r_eonc_3A_3Asaddle_5Fsearch_5Foptions_5Ft_3A_3Aprfo_5Frefine_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1saddle__search__options__t_1_1prfo__refine__t.html">eonc::saddle_search_options_t::prfo_refine_t</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Off by default.  <a href="structeonc_1_1saddle__search__options__t_1_1prfo__refine__t.html#details">More...</a><br /></td></tr>
 <tr class="memitem:eonc_3A_3Aoptimizer_5Foptions_5Ft" id="r_eonc_3A_3Aoptimizer_5Foptions_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1optimizer__options__t.html">eonc::optimizer_options_t</a></td></tr>
 <tr class="memitem:eonc_3A_3Aoptimizer_5Foptions_5Ft_3A_3Axtsci_5Ft" id="r_eonc_3A_3Aoptimizer_5Foptions_5Ft_3A_3Axtsci_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1optimizer__options__t_1_1xtsci__t.html">eonc::optimizer_options_t::xtsci_t</a></td></tr>
 <tr class="memitem:eonc_3A_3Aoptimizer_5Foptions_5Ft_3A_3Arefine_5Ft" id="r_eonc_3A_3Aoptimizer_5Foptions_5Ft_3A_3Arefine_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1optimizer__options__t_1_1refine__t.html">eonc::optimizer_options_t::refine_t</a></td></tr>
@@ -300,6 +306,8 @@ Classes</h2></td></tr>
 <tr class="memitem:eonc_3A_3Aneb_5Foptions_5Ft_3A_3Aendpoint_5Foptions_5Ft" id="r_eonc_3A_3Aneb_5Foptions_5Ft_3A_3Aendpoint_5Foptions_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1neb__options__t_1_1endpoint__options__t.html">eonc::neb_options_t::endpoint_options_t</a></td></tr>
 <tr class="memitem:eonc_3A_3Aneb_5Foptions_5Ft_3A_3Asolid_5Fstate_5Foptions_5Ft" id="r_eonc_3A_3Aneb_5Foptions_5Ft_3A_3Asolid_5Fstate_5Foptions_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1neb__options__t_1_1solid__state__options__t.html">eonc::neb_options_t::solid_state_options_t</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Interior images relax a lower-triangular cell with the atoms.  <a href="structeonc_1_1neb__options__t_1_1solid__state__options__t.html#details">More...</a><br /></td></tr>
+<tr class="memitem:eonc_3A_3Aneb_5Foptions_5Ft_3A_3Aband_5Foptions_5Ft" id="r_eonc_3A_3Aneb_5Foptions_5Ft_3A_3Aband_5Foptions_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1neb__options__t_1_1band__options__t.html">eonc::neb_options_t::band_options_t</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">rgsaddle band only, rgsaddle 0.3.0 or newer.  <a href="structeonc_1_1neb__options__t_1_1band__options__t.html#details">More...</a><br /></td></tr>
 <tr class="memitem:eonc_3A_3Adynamics_5Foptions_5Ft" id="r_eonc_3A_3Adynamics_5Foptions_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1dynamics__options__t.html">eonc::dynamics_options_t</a></td></tr>
 <tr class="memitem:eonc_3A_3Aparallel_5Freplica_5Foptions_5Ft" id="r_eonc_3A_3Aparallel_5Freplica_5Foptions_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1parallel__replica__options__t.html">eonc::parallel_replica_options_t</a></td></tr>
 <tr class="memitem:eonc_3A_3Atad_5Foptions_5Ft" id="r_eonc_3A_3Atad_5Foptions_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1tad__options__t.html">eonc::tad_options_t</a></td></tr>
@@ -315,6 +323,7 @@ Classes</h2></td></tr>
 <tr class="memitem:eonc_3A_3Aira_5Foptions_5Ft" id="r_eonc_3A_3Aira_5Foptions_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1ira__options__t.html">eonc::ira_options_t</a></td></tr>
 <tr class="memitem:eonc_3A_3Adebug_5Foptions_5Ft" id="r_eonc_3A_3Adebug_5Foptions_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1debug__options__t.html">eonc::debug_options_t</a></td></tr>
 <tr class="memitem:eonc_3A_3Ainstanton_5Foptions_5Ft" id="r_eonc_3A_3Ainstanton_5Foptions_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1instanton__options__t.html">eonc::instanton_options_t</a></td></tr>
+<tr class="memitem:eonc_3A_3Alineb_5Foptions_5Ft" id="r_eonc_3A_3Alineb_5Foptions_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1lineb__options__t.html">eonc::lineb_options_t</a></td></tr>
 <tr class="memitem:eonc_3A_3Aoh_5Ftst_5Foptions_5Ft" id="r_eonc_3A_3Aoh_5Ftst_5Foptions_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1oh__tst__options__t.html">eonc::oh_tst_options_t</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>

@@ -63,6 +63,8 @@ var dir_2527c5cc2e6dc8ce970a4d420439d1d9 =
     [ "JobResult.h", "JobResult_8h.html", "JobResult_8h" ],
     [ "Lanczos.h", "Lanczos_8h.html", "Lanczos_8h" ],
     [ "LBFGS.h", "LBFGS_8h.html", "LBFGS_8h" ],
+    [ "LinebJob.h", "LinebJob_8h.html", "LinebJob_8h" ],
+    [ "LinebSeed.h", "LinebSeed_8h.html", "LinebSeed_8h" ],
     [ "LORRotation.h", "LORRotation_8h.html", "LORRotation_8h" ],
     [ "LowestEigenmode.h", "LowestEigenmode_8h.html", "LowestEigenmode_8h" ],
     [ "MatrixHelpers.hpp", "MatrixHelpers_8hpp.html", "MatrixHelpers_8hpp" ],
@@ -106,6 +108,7 @@ var dir_2527c5cc2e6dc8ce970a4d420439d1d9 =
     [ "PotRegistry.h", "PotRegistry_8h.html", "PotRegistry_8h" ],
     [ "Prefactor.h", "Prefactor_8h.html", "Prefactor_8h" ],
     [ "PrefactorJob.h", "PrefactorJob_8h.html", "PrefactorJob_8h" ],
+    [ "PrfoRefine.h", "PrfoRefine_8h.html", "PrfoRefine_8h" ],
     [ "ProcessSearchJob.h", "ProcessSearchJob_8h.html", "ProcessSearchJob_8h" ],
     [ "PyGuard.h", "PyGuard_8h.html", "PyGuard_8h" ],
     [ "QuadraticBath.h", "QuadraticBath_8h.html", "QuadraticBath_8h" ],
@@ -136,6 +139,7 @@ var dir_2527c5cc2e6dc8ce970a4d420439d1d9 =
     [ "VesinNeighbors.h", "VesinNeighbors_8h.html", "VesinNeighbors_8h" ],
     [ "XtsciBand.h", "XtsciBand_8h.html", "XtsciBand_8h" ],
     [ "XtsciEindir.h", "XtsciEindir_8h.html", "XtsciEindir_8h" ],
+    [ "XtsciIrc.h", "XtsciIrc_8h.html", "XtsciIrc_8h" ],
     [ "XtsciMinMode.h", "XtsciMinMode_8h.html", "XtsciMinMode_8h" ],
     [ "XtsciOptimizer.h", "XtsciOptimizer_8h.html", "XtsciOptimizer_8h" ]
 ];
