@@ -101,6 +101,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../tutorials/systems/irc_after_saddle.html">Follow the intrinsic reaction coordinate from a saddle</a></li>
 </ul>
 </li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/lineb.html">LI-NEB: tunneling paths and rates</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/akmc.html">AKMC Tutorial</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/parrep.html">Running a Parallel Replica Job</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/displacement_scripts.html">Targeted displacement for saddle searches</a></li>
@@ -256,6 +257,7 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../releases/index.html">Releases</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../releases/changelog.html">Changelog</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.7.1/index.html">eOn 3.7.1</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.7.0/index.html">eOn 3.7.0</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.5.0/index.html">[v3.5.0] - 2026-10-01</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../releases/v3.5.0/release-notes.html">eOn 3.5.0</a></li>
@@ -444,13 +446,7 @@ data-aria-dark="Switch to auto color mode">
           <span>Copy page</span>
         </button>
         <a role="menuitem" href="https://eondocs.org/_sources/user_guide/rgpot_integration.md.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:markdown"></iconify-icon>
-            <span>View as Markdown</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//eondocs.org/_sources/user_guide/rgpot_integration.md.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
-          <iconify-icon icon="bi:openai"></iconify-icon>
-          <span>Open in ChatGPT</span>
-        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//eondocs.org/_sources/user_guide/rgpot_integration.md.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
-          <iconify-icon icon="bi:claude"></iconify-icon>
-          <span>Open in Claude</span>
-        </a></div>
+            <span>View as Markdown</span></a></div>
     </div>
   </div>
 </div><article class="yue dark-code" role="main">
@@ -556,7 +552,9 @@ support.</p>
 <section id="molecular-orca-energies-and-forces">
 <h2>Molecular ORCA energies and forces<a class="headerlink" href="#molecular-orca-energies-and-forces" title="Link to this heading">¶</a></h2>
 <p>Select the in-process rgpot engine in <code class="docutils literal notranslate"><span class="pre">config.ini</span></code> using the path to
-the <code class="docutils literal notranslate"><span class="pre">orca_engine</span></code> Meson target and a flat Cap’n Proto <code class="docutils literal notranslate"><span class="pre">OrcaParams</span></code> message.</p>
+the <code class="docutils literal notranslate"><span class="pre">orca_engine</span></code> Meson target and a flat Cap’n Proto <code class="docutils literal notranslate"><span class="pre">OrcaParams</span></code> message.
+The <a class="reference internal" href="rgpot_pot.html"><span class="std std-doc">ORCA backend guide</span></a>
+identifies the matching plugin source and parameter schema for eOn 3.7.1.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[Potential]</span>
 </span><span data-line="2"><span class="na">potential</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">rgpot</span>
 </span><span data-line="3">
@@ -709,7 +707,7 @@ encoded electronic-structure parameters with the calculation.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=229cbe3b"></script>
+      <script src="../_static/documentation_options.js?v=86e43a22"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

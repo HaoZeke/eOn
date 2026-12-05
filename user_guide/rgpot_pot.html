@@ -101,6 +101,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../tutorials/systems/irc_after_saddle.html">Follow the intrinsic reaction coordinate from a saddle</a></li>
 </ul>
 </li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/lineb.html">LI-NEB: tunneling paths and rates</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/akmc.html">AKMC Tutorial</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/parrep.html">Running a Parallel Replica Job</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/displacement_scripts.html">Targeted displacement for saddle searches</a></li>
@@ -256,6 +257,7 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../releases/index.html">Releases</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../releases/changelog.html">Changelog</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.7.1/index.html">eOn 3.7.1</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.7.0/index.html">eOn 3.7.0</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.5.0/index.html">[v3.5.0] - 2026-10-01</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../releases/v3.5.0/release-notes.html">eOn 3.5.0</a></li>
@@ -530,13 +532,7 @@ data-aria-dark="Switch to auto color mode">
           <span>Copy page</span>
         </button>
         <a role="menuitem" href="https://eondocs.org/_sources/user_guide/rgpot_pot.md.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:markdown"></iconify-icon>
-            <span>View as Markdown</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//eondocs.org/_sources/user_guide/rgpot_pot.md.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
-          <iconify-icon icon="bi:openai"></iconify-icon>
-          <span>Open in ChatGPT</span>
-        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//eondocs.org/_sources/user_guide/rgpot_pot.md.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
-          <iconify-icon icon="bi:claude"></iconify-icon>
-          <span>Open in Claude</span>
-        </a></div>
+            <span>View as Markdown</span></a></div>
     </div>
   </div>
 </div><article class="yue dark-code" role="main">
@@ -955,6 +951,14 @@ calls a locally installed ORCA executable for an isolated molecule. The
 plugin and executable have separate paths. Supply the electronic method,
 basis, charge, multiplicity and executable in a serialized <code class="docutils literal notranslate"><span class="pre">OrcaParams</span></code>
 message. Use the <code class="docutils literal notranslate"><span class="pre">Potentials.capnp</span></code> installed with the plugin.</p>
+<p>For eOn 3.7.1, the tested plugin source is
+<a class="reference external" href="https://github.com/HaoZeke/potlib/tree/2032366ae66b3a99a8fbf0c5468d95884a1b5cc7">potlib revision <code class="docutils literal notranslate"><span class="pre">2032366a</span></code></a>.
+Its Meson build generates the effective schema and builds the <code class="docutils literal notranslate"><span class="pre">orca_engine</span></code>
+target with <code class="docutils literal notranslate"><span class="pre">-Dwith_rpc=true</span> <span class="pre">-Dwith_cache=true</span></code>. This plugin is a separate
+installation requirement. The rgpot 3.8.0 distribution provides a different
+ORCA interface with a root type named <code class="docutils literal notranslate"><span class="pre">ORCAParams</span></code>. Its fields have different
+wire positions. Encoding the same settings with that type produces a message
+this eOn backend cannot interpret correctly.</p>
 <p>For example, the conventional-exchange ammonia-borane calculation uses
 the following neutral singlet setup. Set <code class="docutils literal notranslate"><span class="pre">RGPOT_PREFIX</span></code> to the plugin’s
 installation prefix and replace <code class="docutils literal notranslate"><span class="pre">/opt/orca/orca</span></code> with the executable at
@@ -1579,7 +1583,7 @@ Hartree/bohr values that the engine returns.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=229cbe3b"></script>
+      <script src="../_static/documentation_options.js?v=86e43a22"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

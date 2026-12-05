@@ -101,6 +101,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../tutorials/systems/irc_after_saddle.html">Follow the intrinsic reaction coordinate from a saddle</a></li>
 </ul>
 </li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/lineb.html">LI-NEB: tunneling paths and rates</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/akmc.html">AKMC Tutorial</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/parrep.html">Running a Parallel Replica Job</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/displacement_scripts.html">Targeted displacement for saddle searches</a></li>
@@ -256,6 +257,7 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../releases/index.html">Releases</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../releases/changelog.html">Changelog</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.7.1/index.html">eOn 3.7.1</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.7.0/index.html">eOn 3.7.0</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.5.0/index.html">[v3.5.0] - 2026-10-01</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../releases/v3.5.0/release-notes.html">eOn 3.5.0</a></li>
@@ -455,13 +457,7 @@ data-aria-dark="Switch to auto color mode">
           <span>Copy page</span>
         </button>
         <a role="menuitem" href="https://eondocs.org/_sources/install/index.md.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:markdown"></iconify-icon>
-            <span>View as Markdown</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//eondocs.org/_sources/install/index.md.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
-          <iconify-icon icon="bi:openai"></iconify-icon>
-          <span>Open in ChatGPT</span>
-        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//eondocs.org/_sources/install/index.md.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
-          <iconify-icon icon="bi:claude"></iconify-icon>
-          <span>Open in Claude</span>
-        </a></div>
+            <span>View as Markdown</span></a></div>
     </div>
   </div>
 </div><article class="yue dark-code" role="main">
@@ -483,7 +479,9 @@ output.</p>
 </span><span data-line="5">micromamba<span class="w"> </span>install<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>eon
 </span></pre></div>
 </div>
-<p>Those commands install the conda-forge release package. They do not check out <code class="docutils literal notranslate"><span class="pre">develop</span></code>. A source build of <code class="docutils literal notranslate"><span class="pre">develop</span></code> is the section below. The examples in this book run against the release package. <code class="docutils literal notranslate"><span class="pre">pixi.toml</span></code> on <code class="docutils literal notranslate"><span class="pre">develop</span></code> records version 3.6.0. The conda-forge package does not contain the CPMD engine. It is built without <code class="docutils literal notranslate"><span class="pre">-Drgpot:with_mpi=enabled</span></code>, so it does not ship calculator groups or in-process CPMD.</p>
+<p>Those commands install the release available on conda-forge. For a source build, use the instructions below. <code class="docutils literal notranslate"><span class="pre">pixi.toml</span></code> records version 3.7.1 for this checkout. The conda-forge package does not contain the CPMD engine. It is built without <code class="docutils literal notranslate"><span class="pre">-Drgpot:with_mpi=enabled</span></code>, so it does not ship calculator groups or in-process CPMD.</p>
+<p>For a fixed-energy LI-NEB calculation on Linux x86-64 or ARM64, follow the
+<a class="reference internal" href="../tutorials/lineb.html#lineb-pixi-install"><span class="std std-ref">eOn 3.7.1 Pixi installation instructions</span></a>.</p>
 <p>The conda package is a maximalist build with the following potentials and
 features enabled:</p>
 <ul class="simple">
@@ -612,9 +610,13 @@ readcon-core through cargo as part of the wheel.</p>
 </section>
 <section id="optional-packages">
 <h3>Optional packages<a class="headerlink" href="#optional-packages" title="Link to this heading">¶</a></h3>
-<p>For the fixed-energy instanton job, install the rginstanton C library and
+<p>On x86-64 Linux with glibc 2.28 or newer, the CPython 3.12 wheel for
+<code class="docutils literal notranslate"><span class="pre">eon-akmc==3.7.1</span></code> includes the fixed-energy instanton client. Follow the
+<a class="reference internal" href="../tutorials/lineb.html"><span class="doc">LI-NEB tutorial</span></a> to install it and run the
+Morse example.</p>
+<p>For a native build of the fixed-energy job, install the rginstanton C library and
 configure eOn with <code class="docutils literal notranslate"><span class="pre">-Dwith_rginstanton=true</span></code>. The
-<a class="reference internal" href="../user_guide/lineb.html"><span class="doc">LI-NEB tutorial</span></a> gives the dependency build
+<a class="reference internal" href="../tutorials/lineb.html"><span class="doc">LI-NEB tutorial</span></a> gives the dependency build
 commands and a Morse example. The PyPI <code class="docutils literal notranslate"><span class="pre">eon-akmc</span></code> build already passes that
 option. It compiles the pinned <code class="docutils literal notranslate"><span class="pre">subprojects/rginstanton.wrap</span></code> source and
 installs <code class="docutils literal notranslate"><span class="pre">librginstanton</span></code> next to <code class="docutils literal notranslate"><span class="pre">libeonclib</span></code>, which is the library the
@@ -793,7 +795,7 @@ License</a>.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=229cbe3b"></script>
+      <script src="../_static/documentation_options.js?v=86e43a22"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
