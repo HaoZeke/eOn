@@ -28,7 +28,7 @@ class BHStates:
         self.energy_table = io.Table(state_table_path, ['state', 'energy', 'repeats'])
 
     def get_random_minimum(self):
-        if len(self.energy_table.rows) == 0: return None
+        if len(self.energy_table) == 0: return None
         N = self.config.bh_initial_state_pool_size
         self.energy_table.rows.sort(key=lambda r:-r['energy'])
         lowest_N = self.energy_table.rows[:N]
