@@ -547,7 +547,7 @@ class ConfigClass:
         if args:
             cfg = Path(args[0])
             self.init(str(cfg))
-            if str(self.path_root).strip() == ".":
+            if Path(str(self.path_root).strip()) == Path("."):
                 self.path_root = str(cfg.resolve().parent)
                 os.chdir(self.path_root)
         else:
