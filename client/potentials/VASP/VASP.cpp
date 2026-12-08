@@ -245,7 +245,6 @@ void VASP::force(long N, const double *R, const int *atomicNrs, double *F,
     throw std::runtime_error(std::format("Could not remove {}: {}", kForceFile,
                                          ec ? ec.message() : "already gone"));
   }
-  vaspRunCount++;
   return;
 }
 
