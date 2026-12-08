@@ -27,6 +27,7 @@
 #include <format>
 #include <fstream>
 #include <mutex>
+#include <nlohmann/json.hpp>
 #include <numeric>
 #include <optional>
 #include <stdexcept>
@@ -85,8 +86,19 @@ void apply_frame_metadata(readcon::ConFrameBuilder &builder,
   if (metadata == nullptr) {
     return;
   }
-  if (metadata->raw_json && !metadata->raw_json->empty()) {
-    builder.set_metadata_json(*metadata->raw_json);
+  const bool hasRawJson = metadata->raw_json && !metadata->raw_json->empty();
+  const bool hasPotType =
+      metadata->potential_type && !metadata->potential_type->empty();
+  if (hasRawJson || hasPotType) {
+    nlohmann::json doc = hasRawJson ? nlohmann::json::parse(*metadata->raw_json)
+                                    : nlohmann::json::object();
+    if (hasPotType) {
+      if (!doc.contains("potential") || !doc["potential"].is_object()) {
+        doc["potential"] = nlohmann::json::object();
+      }
+      doc["potential"]["type"] = *metadata->potential_type;
+    }
+    builder.set_metadata_json(doc.dump());
   }
   if (metadata->energy) {
     builder.set_energy(*metadata->energy);
@@ -106,7 +118,7 @@ void apply_frame_metadata(readcon::ConFrameBuilder &builder,
   if (metadata->neb_band) {
     builder.set_neb_band(*metadata->neb_band);
   }
-  if (metadata->potential_type && !metadata->potential_type->empty()) {
+  if (hasPotType) {
     builder.set_string_metadata("potential_type", *metadata->potential_type);
   }
   for (const auto &[key, value] : metadata->scalars) {
