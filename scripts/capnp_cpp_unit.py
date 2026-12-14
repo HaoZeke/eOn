@@ -16,7 +16,7 @@ from pathlib import Path
 
 def compile_unit(
     capnp: str,
-    import_path: str,
+    import_paths: list[str],
     src_prefix: str,
     schema: str,
     header: str,
@@ -27,17 +27,15 @@ def compile_unit(
     if header_path.parent != source_path.parent:
         raise SystemExit("header and source must share a directory")
     header_path.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(
-        [
-            capnp,
-            "compile",
-            f"-oc++:{header_path.parent}",
-            f"--import-path={import_path}",
-            f"--src-prefix={src_prefix}",
-            schema,
-        ],
-        check=True,
-    )
+    cmd = [
+        capnp,
+        "compile",
+        f"-oc++:{header_path.parent}",
+    ]
+    for path in import_paths:
+        cmd.append(f"--import-path={path}")
+    cmd.extend([f"--src-prefix={src_prefix}", schema])
+    subprocess.run(cmd, check=True)
     base = Path(schema).name
     produced_h = header_path.parent / f"{base}.h"
     produced_c = header_path.parent / f"{base}.c++"
@@ -53,7 +51,7 @@ def compile_unit(
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--capnp", required=True)
-    parser.add_argument("--import-path", required=True)
+    parser.add_argument("--import-path", action="append", required=True)
     parser.add_argument("--src-prefix", required=True)
     parser.add_argument("--schema", required=True)
     parser.add_argument("--header", required=True)

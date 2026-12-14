@@ -17,10 +17,13 @@
 #include "ForEachImage.h"
 
 #include "RgsaddleBandRequest.h"
+#if RGSADDLE_ABI_MINOR >= 76 && defined(EON_HAS_RGCONF_DESCRIPTOR_CAPNP)
+#include "descriptor.capnp.h"
+#include <capnp/serialize.h>
+#endif
 
 #include <algorithm>
 #include <cstddef>
-#include <format>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -30,6 +33,9 @@ namespace eonc {
 
 int xtsciBandSurface(void *user, void *request);
 int xtsciSolidBandSurface(void *user, void *request);
+int xtsciDescriptorBandSurface(void *user, int64_t nImages, int64_t nAtoms,
+                               const double *positions, double *energiesOut,
+                               double *gradientsOut);
 
 namespace {
 
@@ -486,6 +492,102 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
     config.ci_trigger_force = 0.0;
   }
   m_solid = neb.solidState();
+  m_descriptor = nebOpt.descriptor.enabled;
+  if (m_descriptor) {
+#if RGSADDLE_ABI_MINOR >= 76 && defined(EON_HAS_RGCONF_DESCRIPTOR_CAPNP)
+    const auto &dopt = nebOpt.descriptor;
+    capnp::MallocMessageBuilder msg;
+    auto root = msg.initRoot<RgDescConfig>();
+    auto desc = root.initDescriptor();
+    if (dopt.family == "ace" || dopt.family == "ace_nu3") {
+      desc.setFamily(DescriptorFamily::ACE_NU3);
+    } else if (dopt.family == "invdist" || dopt.family == "inverse_distance") {
+      desc.setFamily(DescriptorFamily::INVERSE_DISTANCE);
+    } else if (dopt.family == "morse" || dopt.family == "morse_pair") {
+      desc.setFamily(DescriptorFamily::MORSE_PAIR);
+    } else if (dopt.family == "steinhardt") {
+      desc.setFamily(DescriptorFamily::STEINHARDT);
+    } else {
+      desc.setFamily(DescriptorFamily::SOAP);
+    }
+    desc.setAggregation(AggregationKind::PER_ATOM);
+    desc.setNormalization(NormalizationKind::NONE);
+    {
+      auto soap = desc.initSoap();
+      soap.setCutoffAngstrom(dopt.cutoff);
+      soap.setSmoothingWidthAngstrom(dopt.smoothing_width);
+      soap.setGaussianWidthAngstrom(dopt.gaussian_width);
+      soap.setMaxRadial(static_cast<uint32_t>(dopt.max_radial));
+      soap.setMaxAngular(static_cast<uint32_t>(dopt.max_angular));
+    }
+    {
+      auto ace = desc.initAce();
+      ace.setCutoffAngstrom(dopt.cutoff);
+      ace.setSmoothingWidthAngstrom(dopt.smoothing_width);
+      ace.setGaussianWidthAngstrom(dopt.gaussian_width);
+      ace.setMaxRadial(static_cast<uint32_t>(dopt.max_radial));
+      ace.setMaxAngular(static_cast<uint32_t>(dopt.max_angular));
+    }
+    {
+      auto pb = root.initPullback();
+      pb.setTikhonovDamping(dopt.damping);
+      pb.setMaxCartMoveAngstrom(dopt.trust_radius);
+    }
+    const kj::Array<capnp::word> wireWords = capnp::messageToFlatArray(msg);
+    const kj::ArrayPtr<const kj::byte> wireBytes = wireWords.asBytes();
+
+    rgsaddle_descriptor_band_config_t dcfg{};
+    dcfg.version = RGSADDLE_VERSION_INIT;
+    dcfg.flags = 0;
+    dcfg.damping = dopt.damping;
+    dcfg.spring_k = nebOpt.spring.constant;
+    dcfg.k_min = nebOpt.spring.weighting.k_min;
+    dcfg.k_max = nebOpt.spring.weighting.k_max;
+    dcfg.ci_trigger_force = nebOpt.climbing_image.trigger_force;
+    dcfg.trust_radius = dopt.trust_radius;
+    dcfg.max_move = m_maxMove > 0.0 ? m_maxMove : 0.2;
+    dcfg.force_tol = nebOpt.force_tolerance;
+    dcfg.step_size = dopt.step_size;
+    dcfg.manifold_tangent_projection =
+        dopt.manifold_tangent_projection ? 1u : 0u;
+    dcfg.energy_weighted_springs = nebOpt.spring.weighting.enabled ? 1u : 0u;
+    dcfg.climbing_image = nebOpt.climbing_image.enabled ? 1u : 0u;
+    dcfg.remove_translation =
+        (!neb.path.empty() &&
+         neb.path[0]->numberOfFreeAtoms() < neb.path[0]->numberOfAtoms())
+            ? 0u
+            : 1u;
+    std::vector<uint32_t> atomicNumbers(static_cast<size_t>(nAtoms), 1u);
+    if (!neb.path.empty()) {
+      for (int64_t a = 0; a < nAtoms; ++a) {
+        atomicNumbers[static_cast<size_t>(a)] =
+            static_cast<uint32_t>(neb.path[0]->getAtomicNr(a));
+      }
+    }
+    const double *cellPtr = nullptr;
+    if (!neb.path.empty() && neb.path[0]->getPeriodic()) {
+      m_cell.resize(9);
+      cellToRowMajor(neb.path[0]->getCell(), m_cell.data());
+      cellPtr = m_cell.data();
+    }
+    std::vector<double> descPos(static_cast<size_t>(nImages * 3 * nAtoms), 0.0);
+    for (int64_t i = 0; i < nImages; ++i) {
+      const AtomMatrix &pos = neb.path[i]->getPositions();
+      std::copy(pos.data(), pos.data() + pos.size(),
+                descPos.begin() + static_cast<std::ptrdiff_t>(i * pos.size()));
+    }
+    checkStatus(rgsaddle_descriptor_band_create_from_capnp(
+                    &dcfg, wireBytes.begin(), wireBytes.size(), nImages, nAtoms,
+                    descPos.data(), atomicNumbers.data(), cellPtr, &m_descBand),
+                "rgsaddle_descriptor_band_create_from_capnp");
+    return;
+#else
+    throw std::runtime_error(
+        "[SOAP NEB] descriptor-space NEB requires rgsaddle ABI minor 76 or "
+        "newer with feature 'descriptor' (built against minor " +
+        std::to_string(RGSADDLE_ABI_MINOR) + ")");
+#endif
+  }
   if (!m_solid && !neb.path.empty() && neb.path[0]->getPeriodic()) {
     const Matrix3d cell = neb.path[0]->getCell();
     m_cell.assign(cell.data(), cell.data() + 9);
@@ -556,7 +658,16 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
 #endif
 }
 
-XtsciBand::~XtsciBand() { rgsaddle_band_free(m_band); }
+XtsciBand::~XtsciBand() {
+#if RGSADDLE_ABI_MINOR >= 76
+  if (m_descBand != nullptr) {
+    rgsaddle_descriptor_band_free(m_descBand);
+  }
+#endif
+  if (m_band != nullptr) {
+    rgsaddle_band_free(m_band);
+  }
+}
 
 template <typename Work> void XtsciBand::forImages(int64_t n, Work &&work) {
   if (m_threads && n > 1) {
@@ -594,6 +705,10 @@ void XtsciBand::reset() {
 void XtsciBand::step(double maxMove) {
   if (maxMove > 0.0) {
     m_maxMove = maxMove;
+  }
+  if (m_descriptor) {
+    stepDescriptor();
+    return;
   }
   if (m_solid) {
     stepSolid();
@@ -731,6 +846,67 @@ void XtsciBand::stepSolid() {
   }
   // eOn's convergence force reads its own joint projection of the moved
   // band (projectedForce and projectedCellForce); rebuild it there.
+  m_neb->movedAfterForceCall = true;
+#endif
+}
+
+int xtsciDescriptorBandSurface(void *user, int64_t nImages, int64_t nAtoms,
+                               const double *positions, double *energiesOut,
+                               double *gradientsOut) {
+  auto *self = static_cast<XtsciBand *>(user);
+  if (self == nullptr || positions == nullptr || energiesOut == nullptr ||
+      gradientsOut == nullptr) {
+    return -1;
+  }
+  const auto dof = static_cast<std::ptrdiff_t>(3 * nAtoms);
+  try {
+    self->forImages(nImages, [&](int64_t i) {
+      Matter &image = *self->m_neb->path[static_cast<size_t>(i)];
+      AtomMatrix pos =
+          AtomMatrix::Map(positions + i * dof, static_cast<Eigen::Index>(nAtoms), 3);
+      image.setPositions(pos);
+      energiesOut[i] = image.getPotentialEnergy();
+      const AtomMatrix forces = image.getForces();
+      for (Eigen::Index r = 0; r < nAtoms; ++r) {
+        for (Eigen::Index c = 0; c < 3; ++c) {
+          gradientsOut[i * dof + 3 * r + c] = -forces(r, c);
+        }
+      }
+    });
+    return 0;
+  } catch (...) {
+    return -1;
+  }
+}
+
+void XtsciBand::stepDescriptor() {
+#if RGSADDLE_ABI_MINOR >= 76
+  const auto nImages = static_cast<int64_t>(m_neb->numImages + 2);
+  const auto nAtoms = static_cast<int64_t>(m_neb->atoms);
+  const auto dof = static_cast<std::ptrdiff_t>(3 * nAtoms);
+  m_fixed.resize(static_cast<size_t>(nImages));
+  forImages(nImages, [&](int64_t i) {
+    m_fixed[static_cast<size_t>(i)] =
+        m_neb->path[static_cast<size_t>(i)]->getPositions();
+  });
+  rgsaddle_descriptor_band_report_t report{};
+  checkStatus(rgsaddle_descriptor_band_step(
+                  m_descBand, xtsciDescriptorBandSurface, this, &report),
+              "rgsaddle_descriptor_band_step");
+  std::vector<double> positions(static_cast<size_t>(nImages * dof), 0.0);
+  checkStatus(rgsaddle_descriptor_band_positions(m_descBand, positions.data(),
+                                                 positions.size()),
+              "rgsaddle_descriptor_band_positions");
+  for (int64_t i = 1; i + 1 < nImages; ++i) {
+    Matter &image = *m_neb->path[static_cast<size_t>(i)];
+    AtomMatrix pos =
+        AtomMatrix::Map(positions.data() + i * dof, m_neb->atoms, 3);
+    pinRows(m_fixed[static_cast<size_t>(i)], image, &pos);
+    moveTo(image, pos);
+  }
+  if (report.climbing_index > 0) {
+    m_neb->climbingImage = static_cast<long>(report.climbing_index);
+  }
   m_neb->movedAfterForceCall = true;
 #endif
 }

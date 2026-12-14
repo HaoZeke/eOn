@@ -468,6 +468,16 @@ later. The `[Refine]` section does that switch.
    :no-index:
 ```
 
+## Descriptor-Space NEB (`[SOAP NEB]`)
+
+When built with `-Dwith_rgsaddle=true` and `rgconf`'s single-source
+`descriptor.capnp` schema (`EON_HAS_RGCONF_DESCRIPTOR_CAPNP=1`), `XtsciBand`
+supports Riemannian descriptor-space climbing-image NEB backed by `rgsaddle`
+(`rgsaddle_descriptor_band_create_from_capnp`) and `rgdesc` without requiring
+`libtorch`. `XtsciBand` serializes the `[SOAP NEB]` parameters into a binary
+Cap'n Proto `RgDescConfig` wire message and passes the bytes directly to
+`rgsaddle`.
+
 ## References
 
 ```{bibliography}

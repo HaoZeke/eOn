@@ -1562,7 +1562,57 @@ if with_rgmin
 endif
 
 if get_option('with_rgsaddle')
-    eonclib_sources += ['XtsciBand.cpp', 'XtsciMinMode.cpp']
+    _rgdesc_capnp_prog = find_program('capnp', required: true)
+    _rgdesc_capnp_dep = dependency('capnp', required: true)
+    _rgdesc_capnp_rpc_dep = dependency('capnp-rpc', required: false)
+    _rgdesc_capnp_inc = _rgdesc_capnp_dep.get_variable('includedir', default_value: '')
+    if _rgdesc_capnp_inc == ''
+        _rgdesc_capnp_inc = fs.parent(fs.parent(_rgdesc_capnp_prog.full_path())) / 'include'
+    endif
+    _rgconf_schema_dir = ''
+    _rgconf_pc = dependency('rgconf', method: 'pkg-config', required: false)
+    if _rgconf_pc.found()
+        _rgconf_schema_dir = _rgconf_pc.get_variable('schemadir', default_value: '')
+    endif
+    if _rgconf_schema_dir == ''
+        _rgconf_sibling = meson.project_source_root() / '..' / '..' / 'OmniPotentRPC' / 'rgconf' / 'crates' / 'rgconf-core' / 'schema'
+        if fs.is_dir(_rgconf_sibling)
+            _rgconf_schema_dir = _rgconf_sibling
+        endif
+    endif
+    if _rgconf_schema_dir != ''
+        _rgconf_capnp_units = []
+        foreach _schema_name : [
+            'common', 'convergence', 'optimizer', 'refine', 'band', 'minmode',
+            'surrogate', 'potential', 'dynamics', 'rate', 'provenance',
+            'rgconf', 'descriptor',
+        ]
+            _rgconf_capnp_units += custom_target(
+                'rgconf_' + _schema_name + '_capnp',
+                input: _rgconf_schema_dir / (_schema_name + '.capnp'),
+                output: [_schema_name + '.capnp.h', _schema_name + '.capnp.cpp'],
+                command: [
+                    py.full_path(),
+                    meson.project_source_root() / 'scripts' / 'capnp_cpp_unit.py',
+                    '--capnp', _rgdesc_capnp_prog.full_path(),
+                    '--import-path', _rgconf_schema_dir,
+                    '--import-path', _rgdesc_capnp_inc,
+                    '--src-prefix', _rgconf_schema_dir,
+                    '--schema', '@INPUT@',
+                    '--header', '@OUTPUT0@',
+                    '--source', '@OUTPUT1@',
+                ],
+            )
+        endforeach
+        _deps += [_rgdesc_capnp_dep]
+        if _rgdesc_capnp_rpc_dep.found()
+            _deps += [_rgdesc_capnp_rpc_dep]
+        endif
+        _args += ['-DEON_HAS_RGCONF_DESCRIPTOR_CAPNP=1']
+        eonclib_sources += ['XtsciBand.cpp', 'XtsciMinMode.cpp'] + _rgconf_capnp_units
+    else
+        eonclib_sources += ['XtsciBand.cpp', 'XtsciMinMode.cpp']
+    endif
 endif
 
 eonclient_sources = ['ClientEON.cpp', 'CommandLine.cpp']
